@@ -1,0 +1,107 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LogiTrack | Rastreamento",
+    "version": "1.0.0",
+    "description": "O grupo Kafka `tracking` lê os dois tópicos. O DynamoDB no LocalStack recebe um PutItem por evento na tabela `tracking`. A chave de partição é `orderId` e a chave de ordenação numérica é `version`. A mesma versão sobrescreve a mesma entrada. Antes de executar Query, o serviço encaminha o JWT ao order-service para conferir o acesso. Durante o consumo assíncrono a resposta pode estar vazia."
+  },
+  "paths": {
+    "/tracking/{id}": {
+      "get": {
+        "summary": "Consultar histórico em ordem de versão",
+        "operationId": "get_tracking_id",
+        "description": "Acesso permitido a Titular, entregador atribuído ou ADMIN.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/get_tracking_idResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Credenciais ausentes ou inválidas"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "get_tracking_idResponse": {
+        "type": "object",
+        "required": [
+          "orderId",
+          "status",
+          "version",
+          "occurredAt"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CRIADO",
+              "COLETADO",
+              "EM_ROTA",
+              "ENTREGUE",
+              "CANCELADO"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
