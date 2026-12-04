@@ -7,10 +7,20 @@ Sistema de rastreamento de entregas em Java 21 e Spring Boot. Um cliente cria o 
 Use Docker com contêineres Linux e Docker Compose v2. A primeira compilação precisa de internet para baixar as imagens e as dependências Maven. Deixe livres as portas 8081 a 8085 e 4566. Abra o terminal na pasta que contém o arquivo `docker-compose.yml` e execute
 
 ```sh
-docker compose up --build
+docker compose config --quiet
+docker compose up -d --build --wait --wait-timeout 180
 ```
 
-Aguarde a inicialização das APIs. O contêiner `init-dynamo` cria a tabela de histórico e deve encerrar com código zero. As APIs e o LocalStack ficam disponíveis apenas pela interface local. PostgreSQL e Kafka são acessíveis pela rede interna do Compose. Para encerrar, use Ctrl+C e depois `docker compose down`. Os volumes nomeados são preservados.
+O comando aguarda os healthchecks dos três PostgreSQL, do Kafka, do LocalStack e das cinco APIs. Os healthchecks das APIs consultam `/openapi.json` para verificar a prontidão HTTP; as integrações são verificadas pelo teste de ponta a ponta. Auth e Delivery aguardam o user-service saudável. O contêiner `init-dynamo` cria a tabela de histórico e deve encerrar com código zero. As APIs e o LocalStack ficam disponíveis apenas pela interface local. PostgreSQL e Kafka são acessíveis pela rede interna do Compose. Para encerrar, execute `docker compose down`. Os volumes nomeados são preservados; não use `down -v` para manter os dados.
+
+No Windows, mantenha o Docker Desktop aberto com engine Linux e WSL2. Se o terminal não encontrar `docker` ou `docker-credential-desktop`, acrescente o diretório da instalação ao `PATH` da sessão antes de executar os comandos:
+
+```powershell
+$env:Path = "$env:ProgramFiles\Docker\Docker\resources\bin;$env:Path"
+docker version
+wsl --list --verbose
+docker run --rm hello-world
+```
 
 ## Serviços
 
@@ -126,7 +136,7 @@ Exemplo de evento publicado em `order-status`
 Com JDK 21 e Maven 3.9, execute na raiz
 
 ```sh
-mvn verify
+mvn clean verify
 ```
 
 A suíte usa JUnit 5, Mockito, MockMvc e um servidor HTTP simulado para conferir as chamadas ao DynamoDB. Não exige Docker. O Maven gera um `target/app.jar` por serviço.
@@ -147,3 +157,9 @@ Os valores padrão do Compose são exclusivos para demonstração local. Para pe
 - Se a atribuição demorar, verifique se existe um usuário ENTREGADOR e consulte os logs de order-service e delivery-service.
 - Para conferir a tabela no emulador, execute `docker compose exec localstack awslocal dynamodb describe-table --table-name tracking`.
 - O LocalStack é um emulador de desenvolvimento. A tabela é inicializada pelo Compose e o estado do emulador pode ser perdido ao recriar o ambiente. Os offsets do Kafka têm volume próprio.
+
+### Validação local em 4 de dezembro de 2026
+
+A stack foi construída e executada no Docker Desktop com WSL2 e contêineres Linux. `mvn clean verify` passou com 23 testes, sem falhas, erros ou testes ignorados. O `LogiTrackIT` passou contra os cinco serviços reais, PostgreSQL, Kafka e DynamoDB no LocalStack, após corrigir a leitura de respostas com o tipo `application/x-amz-json-1.0`.
+
+Foram conferidos por HTTP os três logins, JWT ausente e inválido (401), senha incorreta (401), restrições de perfil (403), criação e consulta de pedidos, atribuição automática, sequência CRIADO → COLETADO → EM_ROTA → ENTREGUE, transições inválidas (409), cancelamento e histórico. Os cinco Swagger UI, seus arquivos CSS e JavaScript e os contratos OpenAPI responderam 200. Os grupos `delivery` e `tracking` consumiram `order-created` e `order-status` com lag zero, e a outbox ficou vazia. Os pedidos e históricos criados pelos testes foram preservados.

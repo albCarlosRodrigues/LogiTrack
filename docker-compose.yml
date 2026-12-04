@@ -12,6 +12,12 @@ x-common: &common
   JWT_SECRET: ${JWT_SECRET:-local-logitrack-jwt-only-demo-123456789}
   JAVA_TOOL_OPTIONS: "-Xmx256m"
 
+x-api-healthcheck: &api-healthcheck
+  interval: 5s
+  timeout: 3s
+  retries: 20
+  start_period: 20s
+
 services:
   userdb:
     <<: *postgres
@@ -101,6 +107,9 @@ services:
         db wait table-exists --table-name tracking
 
   user-service:
+    healthcheck:
+      <<: *api-healthcheck
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8081/openapi.json"]
     build:
       context: .
       dockerfile: user-service/Dockerfile
@@ -117,6 +126,9 @@ services:
         condition: service_healthy
 
   auth-service:
+    healthcheck:
+      <<: *api-healthcheck
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8082/openapi.json"]
     build:
       context: .
       dockerfile: auth-service/Dockerfile
@@ -128,9 +140,12 @@ services:
       - "127.0.0.1:8082:8082"
     depends_on:
       user-service:
-        condition: service_started
+        condition: service_healthy
 
   order-service:
+    healthcheck:
+      <<: *api-healthcheck
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8083/openapi.json"]
     build:
       context: .
       dockerfile: order-service/Dockerfile
@@ -149,6 +164,9 @@ services:
         condition: service_healthy
 
   delivery-service:
+    healthcheck:
+      <<: *api-healthcheck
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8084/openapi.json"]
     build:
       context: .
       dockerfile: delivery-service/Dockerfile
@@ -167,9 +185,12 @@ services:
       kafka:
         condition: service_healthy
       user-service:
-        condition: service_started
+        condition: service_healthy
 
   tracking-service:
+    healthcheck:
+      <<: *api-healthcheck
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8085/openapi.json"]
     build:
       context: .
       dockerfile: tracking-service/Dockerfile
