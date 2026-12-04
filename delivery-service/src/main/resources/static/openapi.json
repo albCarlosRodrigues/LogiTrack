@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LogiTrack | Entregas",
+    "version": "1.0.0",
+    "description": "O grupo Kafka `delivery` recebe `order-created` e `order-status`. O hash do UUID seleciona um índice na lista ordenada de entregadores. A chave primária impede nova atribuição em reentregas. Uma marca de cancelamento bloqueia a atribuição mesmo se o cancelamento chegar primeiro. Sem entregadores cadastrados, o consumidor tenta novamente a cada três segundos."
+  },
+  "paths": {
+    "/deliveries": {
+      "get": {
+        "summary": "Listar minhas atribuições não canceladas",
+        "operationId": "get_deliveries",
+        "description": "Acesso permitido a ENTREGADOR.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Delivery"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Credenciais ausentes ou inválidas"
+          },
+          "403": {
+            "description": "Acesso negado"
+          }
+        }
+      }
+    },
+    "/deliveries/{id}": {
+      "get": {
+        "summary": "Consultar atribuição pelo ID do pedido",
+        "operationId": "get_deliveries_id",
+        "description": "Acesso permitido a Entregador atribuído ou ADMIN.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Delivery"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Credenciais ausentes ou inválidas"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "404": {
+            "description": "Registro não encontrado"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Delivery": {
+        "type": "object",
+        "required": [
+          "orderId",
+          "courierId"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courierId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
