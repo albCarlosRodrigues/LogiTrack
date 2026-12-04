@@ -3,22 +3,19 @@ package br.com.logitrack.auth.service;
 import br.com.logitrack.auth.dto.Login;
 import br.com.logitrack.auth.repository.UserDirectory;
 import com.nimbusds.jose.*;
-import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.*;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
     private final UserDirectory users;
-    private final MACSigner signer;
+    private final JWSSigner signer;
 
-    public AuthService(UserDirectory users, @Value("${jwt.secret}") String secret) throws JOSEException {
+    public AuthService(UserDirectory users, JWSSigner signer) {
         this.users = users;
-        signer = new MACSigner(secret.getBytes(StandardCharsets.UTF_8));
+        this.signer = signer;
     }
 
     public record Session(String accessToken, String tokenType, int expiresIn) {}

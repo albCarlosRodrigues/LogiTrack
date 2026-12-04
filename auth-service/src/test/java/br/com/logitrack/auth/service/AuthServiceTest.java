@@ -1,6 +1,7 @@
 package br.com.logitrack.auth.service;
 
-import br.com.logitrack.auth.repository.*;
+import br.com.logitrack.auth.config.JwtConfig;
+import br.com.logitrack.auth.repository.UserDirectory;
 import br.com.logitrack.auth.dto.Login;
 import br.com.logitrack.auth.entity.Identity;
 import br.com.logitrack.security.*;
@@ -18,7 +19,7 @@ class AuthServiceTest {
     @Test
     void signsSubjectRoleAndExpiration() throws Exception {
         when(users.verify(login)).thenReturn(new Identity(9, login.email(), "CLIENTE"));
-        var session = new AuthService(users, key).login(login);
+        var session = new AuthService(users, new JwtConfig().jwtSigner(key)).login(login);
         assertEquals(new Actor(9, "CLIENTE"), new Tokens(key).verify(session.accessToken()));
         var claims = SignedJWT.parse(session.accessToken()).getJWTClaimsSet();
         assertEquals(3600000, claims.getExpirationTime().getTime() - claims.getIssueTime().getTime());
@@ -29,7 +30,7 @@ class AuthServiceTest {
     @Test
     void refusesUnverifiedIdentity() throws Exception {
         when(users.verify(login)).thenThrow(new RestClientException("invalid"));
-        var auth = new AuthService(users, key);
+        var auth = new AuthService(users, new JwtConfig().jwtSigner(key));
         assertThrows(RestClientException.class, () -> auth.login(login));
     }
 }
