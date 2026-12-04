@@ -34,6 +34,14 @@ class OrderApiTest {
     }
 
     @Test
+    void exposesSwaggerAndContractWithoutAuthentication() throws Exception {
+        mvc.perform(get("/swagger-ui.html")).andExpect(status().isOk());
+        mvc.perform(get("/openapi.json")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.openapi").value("3.0.3"));
+        mvc.perform(get("/webjars/swagger-ui/5.32.11/swagger-ui-bundle.js")).andExpect(status().isOk());
+    }
+
+    @Test
     void missingMalformedAndExpiredTokensReturn401() throws Exception {
         var path = "/orders/" + UUID.randomUUID();
         mvc.perform(get(path)).andExpect(status().isUnauthorized());
