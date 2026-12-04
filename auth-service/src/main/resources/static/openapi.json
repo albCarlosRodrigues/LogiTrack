@@ -1,0 +1,94 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LogiTrack | Autenticação",
+    "version": "1.0.0",
+    "description": "Confere o e-mail e a senha no user-service pelo canal interno. Emite JWT HS256 por uma hora com o ID do usuário em `sub` e o perfil em `role`. Copie somente `accessToken` para o botão Authorize dos outros serviços."
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "summary": "Obter token",
+        "operationId": "post_auth_login",
+        "description": "Acesso permitido a Público.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/post_auth_loginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Credenciais ausentes ou inválidas"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "post_auth_loginResponse": {
+        "type": "object",
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresIn"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Login": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "cliente@logitrack.test"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 72,
+            "example": "LogiTrack123!"
+          }
+        }
+      }
+    },
+    "securitySchemes": {}
+  }
+}
