@@ -1,6 +1,6 @@
 package br.com.logitrack.tracking.controller;
 
-import br.com.logitrack.tracking.entity.TrackingEvent;
+import br.com.logitrack.tracking.dto.TrackingEventResponse;
 import br.com.logitrack.tracking.service.TrackingService;
 import java.util.*;
 import org.springframework.web.bind.annotation.*;
@@ -14,8 +14,11 @@ public class TrackingController {
     }
 
     @GetMapping("/tracking/{id}")
-    public List<TrackingEvent> history(@PathVariable UUID id,
-                                       @RequestHeader("Authorization") String token) {
-        return tracking.history(id, token);
+    public List<TrackingEventResponse> history(
+            @PathVariable UUID id,
+            @RequestHeader("Authorization") String token) {
+        return tracking.history(id, token).stream()
+                .map(TrackingEventResponse::from)
+                .toList();
     }
 }
