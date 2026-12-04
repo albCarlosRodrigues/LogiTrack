@@ -22,7 +22,7 @@ Aguarde a inicialização das APIs. O contêiner `init-dynamo` cria a tabela de 
 | [delivery-service](delivery-service/README.md) | [8084](http://localhost:8084/swagger-ui.html) | Atribuição de entregadores | PostgreSQL deliverydb |
 | [tracking-service](tracking-service/README.md) | [8085](http://localhost:8085/swagger-ui.html) | Histórico por pedido | DynamoDB no LocalStack, porta 4566 |
 
-Cada aplicação possui seu próprio código, testes, contrato `/openapi.json`, Dockerfile e README. O módulo Maven [security-core](security-core) é uma biblioteca com o filtro JWT, tratamento de erros HTTP e Swagger UI. Para abrir tudo no IntelliJ IDEA, importe o `pom.xml` da raiz e selecione o JDK 21.
+Cada aplicação possui seu próprio código, testes, contrato `/openapi.json`, Dockerfile e README. O módulo Maven [security-core](security-core/README.md) é uma biblioteca com o filtro JWT, tratamento de erros HTTP e Swagger UI. Para abrir tudo no IntelliJ IDEA, importe o `pom.xml` da raiz e selecione o JDK 21.
 
 ## Demonstração no Insomnia ou Swagger UI
 
