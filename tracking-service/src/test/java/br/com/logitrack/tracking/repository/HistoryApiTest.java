@@ -23,17 +23,18 @@ class HistoryApiTest {
                 builder, new ObjectMapper()));
         UUID id = UUID.randomUUID();
         var event = new TrackingEvent(id, "COLETADO", 1, Instant.EPOCH);
+        var dynamoJson = MediaType.parseMediaType("application/x-amz-json-1.0");
         server.expect(requestTo("http://localhost:4566/"))
                 .andExpect(header("X-Amz-Target", "DynamoDB_20120810.PutItem"))
                 .andExpect(jsonPath("$.Item.orderId.S").value(id.toString()))
                 .andExpect(jsonPath("$.Item.version.N").value("1"))
-                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess("{}", dynamoJson));
         server.expect(header("X-Amz-Target", "DynamoDB_20120810.Query"))
                 .andExpect(jsonPath("$.KeyConditionExpression").value("orderId = :id"))
                 .andRespond(withSuccess("""
                         {"Items":[{"version":{"N":"1"},"status":{"S":"COLETADO"},
                         "occurredAt":{"S":"1970-01-01T00:00:00Z"}}]}
-                        """, MediaType.APPLICATION_JSON));
+                        """, dynamoJson));
         db.save(event);
         assertEquals(List.of(event), db.find(id));
         server.verify();

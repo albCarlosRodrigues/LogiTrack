@@ -34,11 +34,11 @@ public class LocalDynamo {
             String target = "DynamoDB_20120810." + operation;
             String time = TIME.format(Instant.now());
             byte[] body = mapper.writeValueAsBytes(data);
-            return client.post().uri(endpoint)
+            return mapper.readTree(client.post().uri(endpoint)
                     .header("Content-Type", "application/x-amz-json-1.0")
                     .header("X-Amz-Target", target).header("X-Amz-Date", time)
                     .header("Authorization", signature(time, target, body))
-                    .body(body).retrieve().body(JsonNode.class);
+                    .body(body).retrieve().body(byte[].class));
         } catch (GeneralSecurityException | java.io.IOException e) {
             throw new IllegalStateException("Falha ao preparar chamada local", e);
         }
